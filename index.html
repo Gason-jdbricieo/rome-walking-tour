@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Roma a Piedi — Walking Tour</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6a2137">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Roma a Piedi">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+/* ============================================================
+   Roma a Piedi — mobile walking-tour app. Palette + layout below.
+   Palette: travertine / terracotta / roman red / gold.
+   ============================================================ */
+:root{
+  --cream:#f4ece0; --paper:#fbf6ec; --ink:#2b211a; --muted:#7a6a58;
+  --terracotta:#c26a4a; --red:#8a2f2a; --gold:#c8a24a; --line:#e3d6c2;
+  --ok:#3f7d5a; --shadow:0 2px 10px rgba(60,40,20,.10);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--cream);
+  -webkit-text-size-adjust:100%; line-height:1.5;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+img{max-width:100%}
+
+/* ---- top bar ---- */
+header.appbar{
+  position:sticky; top:0; z-index:50; background:var(--red); color:#fbe6d2;
+  display:flex; align-items:center; gap:8px; padding:10px 12px;
+  padding-top:calc(10px + env(safe-area-inset-top)); box-shadow:var(--shadow);
+}
+.appbar .back{background:none;border:none;color:inherit;font-size:20px;padding:4px 6px;cursor:pointer;opacity:.9}
+.appbar .title{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.3px;flex:1}
+.appbar .title small{display:block;font-family:var(--sans);font-size:11px;opacity:.7;letter-spacing:.5px}
+.offline-badge{font-size:14px;line-height:1;padding:2px;color:#8fe0a8;flex-shrink:0}
+.offline-badge.offline{color:#ffcf7a}
+
+/* ---- tone toggle ---- */
+.tone{display:flex;background:rgba(0,0,0,.18);border-radius:20px;padding:2px;font-size:10px;flex-shrink:0}
+.tone button{border:none;background:none;color:#fbe6d2;padding:4px 7px;border-radius:18px;cursor:pointer;opacity:.7;white-space:nowrap}
+.appbar .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tone button.active{background:var(--gold);color:#3a2a12;opacity:1;font-weight:600}
+
+/* ---- progress ---- */
+.progress-wrap{background:var(--paper);border-bottom:1px solid var(--line);padding:8px 14px}
+.progress-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.bar{height:7px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--terracotta),var(--gold));transition:width .4s}
+
+/* ---- generic ---- */
+main{max-width:680px;margin:0 auto;padding:14px 14px 40px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2}
+.section-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--terracotta);font-weight:700;margin:22px 0 8px}
+.hint{color:var(--muted);font-size:13px}
+.tbd{color:#b07;background:#fbe4f0;border:1px dashed #e2a;border-radius:4px;font-size:11px;padding:1px 5px;font-family:var(--sans)}
+a{color:var(--red)}
+
+/* ---- cards ---- */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.card .photo{aspect-ratio:16/10;background:
+   repeating-linear-gradient(45deg,#e7dac4 0 12px,#e1d3ba 12px 24px);
+   display:flex;align-items:center;justify-content:center;color:#a89275;font-size:12px;text-align:center;padding:12px}
+.card .photo-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.hero-wrap{position:relative;line-height:0}
+.hero-wrap img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.hero-wrap .credit{position:absolute;right:7px;bottom:7px;background:rgba(0,0,0,.5);color:#fff;
+  font-size:9px;line-height:1.4;padding:2px 7px;border-radius:8px}
+.card .body{padding:13px 15px}
+.card h2{margin:0 0 3px;font-size:20px}
+.card .hook{color:var(--muted);font-size:14px;margin:0}
+.card .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:9px}
+.pill{background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+
+/* ---- home menu ---- */
+.hero{border-radius:16px;overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#8a2f2a,#c26a4a);color:#fbe6d2;padding:26px 20px}
+.hero h1{margin:0 0 6px;font-size:30px}
+.hero p{margin:0;opacity:.9;font-size:14px}
+.menu{display:grid;gap:11px}
+.menu a{display:flex;align-items:center;gap:13px;background:var(--paper);border:1px solid var(--line);
+  border-radius:14px;padding:15px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+.menu a .ico{font-size:22px;width:30px;text-align:center}
+.menu a b{display:block;font-family:var(--serif);font-size:17px}
+.menu a span{font-size:12.5px;color:var(--muted)}
+
+/* ---- survival box ---- */
+details.survival{background:#fff7ec;border:1px solid var(--gold);border-radius:12px;margin:14px 0;overflow:hidden}
+details.survival > summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:700;font-family:var(--serif);
+  display:flex;align-items:center;gap:8px;color:#7a5a10}
+details.survival > summary::-webkit-details-marker{display:none}
+details.survival[open] > summary{border-bottom:1px solid #efdcae}
+.survival .grid{padding:6px 14px 14px}
+.survival .kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #e6d8bb;font-size:13.5px}
+.survival .kv:last-child{border:none}
+.survival .kv .k{flex:0 0 96px;color:#9a7a2a;font-weight:600}
+.gotcha{background:#fbe9e7;border-left:3px solid var(--red);padding:8px 11px;border-radius:6px;font-size:13px;margin-top:8px}
+
+/* ---- expandable deep cut ---- */
+.fact{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.fact p{margin:0 0 8px}
+details.deep summary{cursor:pointer;color:var(--red);font-size:13px;font-weight:600;list-style:none}
+details.deep summary::-webkit-details-marker{display:none}
+details.deep summary::before{content:"▸ ";}
+details.deep[open] summary::before{content:"▾ ";}
+details.deep .inner{padding-top:8px;font-size:14px;color:#4a3c30}
+
+/* ---- look-for / scavenger / trivia ---- */
+.checklist{list-style:none;padding:0;margin:0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--paper);
+  border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14px}
+.checklist li input{margin-top:3px;width:18px;height:18px;accent-color:var(--terracotta)}
+.checklist li.done{opacity:.55;text-decoration:line-through}
+.trivia{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.trivia .q{font-weight:600;margin-bottom:8px}
+.trivia .a{display:none;background:#eef6ef;border-radius:8px;padding:9px 11px;font-size:14px;color:#2c4a35}
+.trivia.reveal .a{display:block}
+.trivia button{background:var(--terracotta);color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer}
+.trivia.reveal button{display:none}
+
+/* ---- ritual ---- */
+.ritual{background:linear-gradient(160deg,#c8a24a,#c26a4a);color:#fff;border-radius:14px;padding:15px 16px;margin:14px 0}
+.ritual h3{margin:0 0 6px;color:#fff}
+.ritual .counter{display:flex;align-items:center;gap:12px;margin-top:10px}
+.ritual .counter button{width:38px;height:38px;border-radius:50%;border:none;font-size:20px;background:rgba(255,255,255,.25);color:#fff;cursor:pointer}
+.ritual .counter b{font-size:22px;font-family:var(--serif)}
+
+/* ---- nearby ---- */
+.nearby{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.nearby div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:12px}
+.nearby div .ico{font-size:20px}
+.nearby div b{display:block;margin:3px 0 1px;font-size:12.5px}
+.nearby-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.nearby-list .nb{display:flex;gap:11px;align-items:flex-start;background:var(--paper);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.4}
+.nearby-list .nb .ico{font-size:20px;flex-shrink:0;line-height:1.3}
+.nearby-list .nb b{font-family:var(--serif);color:var(--red)}
+body[data-theme="kids"] .nearby-list .nb{border:2px solid var(--gold)}
+
+/* ---- next stop ---- */
+.nextstop{position:sticky;bottom:0;background:var(--red);color:#fbe6d2;margin:20px -14px -40px;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.nextstop .leg{flex:1}
+.nextstop .leg small{display:block;opacity:.75;font-size:11px}
+.nextstop .leg b{font-family:var(--serif);font-size:16px}
+.nextstop a{background:var(--gold);color:#3a2a12;text-decoration:none;font-weight:700;border-radius:22px;padding:9px 15px;font-size:14px}
+
+/* ---- itinerary flow ---- */
+.leg-item{display:flex;gap:12px;margin-bottom:6px}
+.leg-item .dot{display:flex;flex-direction:column;align-items:center}
+.leg-item .dot i{width:14px;height:14px;border-radius:50%;background:var(--terracotta);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--terracotta)}
+.leg-item .dot .rail{flex:1;width:2px;background:var(--line);margin:2px 0}
+.leg-item .content{padding-bottom:16px;flex:1}
+.leg-item .content a.stop{font-family:var(--serif);font-size:18px;text-decoration:none;color:var(--ink);font-weight:600}
+.transit{font-size:12.5px;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin-top:6px;display:inline-block}
+
+/* ---- map ---- */
+.mapbox{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.mapbox svg{display:block;width:100%;height:auto;background:#eae0cc}
+.map-pin-label{list-style:none;padding:0;margin:12px 0 0}
+.map-pin-label li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.map-pin-label li .num{background:var(--red);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.map-pin-label li a{margin-left:auto;font-size:12px}
+
+/* ---- checklist page ---- */
+.book{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.book h3{margin:0 0 4px;font-size:16px}
+.book p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.book a.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;padding:7px 13px;border-radius:20px;font-size:13px;font-weight:600}
+.book .verify{font-size:11px;color:#b07;margin-left:8px}
+
+.footer-note{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+.hidden{display:none!important}
+
+/* ============================================================
+   THEMES — Classy (adult, default) vs Gladiator (kids)
+   ============================================================ */
+.menu a .ico svg{width:27px;height:27px;display:block;margin:auto;stroke:var(--terracotta)}
+.survival > summary .sv-ico::before{content:"❖";color:var(--gold);font-size:15px}
+
+/* ---- CLASSY (adult) : refined, minimal emoji ---- */
+body[data-theme="adult"] .hero{background:linear-gradient(160deg,#5e211d,#7c3029);border:1px solid #8a6a34;position:relative}
+body[data-theme="adult"] .hero h1{font-weight:600;letter-spacing:.6px;padding-bottom:12px;margin-bottom:12px;border-bottom:2px solid var(--gold);display:inline-block}
+body[data-theme="adult"] .menu a{border-radius:10px}
+body[data-theme="adult"] .section-label{letter-spacing:2px}
+/* deeper burgundy header + footer for the classy mode */
+body[data-theme="adult"] .appbar,
+body[data-theme="adult"] .nextstop{background:#6a2137}
+/* tone down remaining decorative emoji so classy stays classy */
+body[data-theme="adult"] .nearby .ico{filter:grayscale(1);opacity:.5;font-size:17px}
+
+/* ---- GLADIATORS (kids) : Gelato Pop palette — pink · mint · lemon · sky ----
+   note: --gold holds the mint border colour here; star colour is set on .rate-box */
+body[data-theme="kids"]{
+  --cream:#fff0f7; --paper:#ffffff; --ink:#3a2b3f; --muted:#8a7a8a;
+  --terracotta:#ff6fb5; --red:#e14a8b; --gold:#8ce0c0; --line:#d7f0e2;
+  --serif:"Chalkboard SE","Comic Sans MS","Baloo 2",var(--sans);
+  background:
+    radial-gradient(circle at 10% 6%, rgba(255,111,181,.30), transparent 40%),
+    radial-gradient(circle at 92% 13%, rgba(78,168,222,.28), transparent 42%),
+    radial-gradient(circle at 50% 102%, rgba(140,224,192,.30), transparent 45%),
+    var(--cream);
+}
+body[data-theme="kids"] .appbar{background:linear-gradient(90deg,#ff6fb5,#4ea8de)}
+body[data-theme="kids"] .tone button.active{background:#fff;color:#e14a8b}
+body[data-theme="kids"] .hero{background:linear-gradient(150deg,#ff8fc6 0%,#ffe066 58%,#8ce0c0 135%);color:#5a2a45}
+body[data-theme="kids"] .hero h1{font-size:34px;text-shadow:2px 2px 0 rgba(255,255,255,.4)}
+body[data-theme="kids"] .menu a{border:3px solid var(--gold);border-radius:20px;box-shadow:0 4px 0 #ffc7e3}
+body[data-theme="kids"] .menu a:nth-child(odd){transform:rotate(-.7deg)}
+body[data-theme="kids"] .menu a:nth-child(even){transform:rotate(.7deg)}
+body[data-theme="kids"] .menu a .ico{font-size:32px}
+body[data-theme="kids"] .menu a b{color:#e14a8b}
+body[data-theme="kids"] h1,body[data-theme="kids"] h2{color:#e14a8b}
+body[data-theme="kids"] .section-label{color:#e14a8b;font-size:14px;letter-spacing:.4px}
+body[data-theme="kids"] .section-label::before{content:"⚔️ "}
+body[data-theme="kids"] .card{border:3px solid var(--gold);border-radius:18px}
+body[data-theme="kids"] .checklist li{border:2px solid var(--gold);border-radius:14px}
+body[data-theme="kids"] .trivia button{background:#4ea8de}
+body[data-theme="kids"] .progress-wrap{background:transparent;border-bottom-color:var(--gold)}
+body[data-theme="kids"] .bar > i{background:linear-gradient(90deg,#ff6fb5,#ffe066,#8ce0c0)}
+body[data-theme="kids"] .survival > summary .sv-ico::before{content:"🛡️ ";font-size:16px}
+
+/* kids star rating */
+.rate-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper);
+  border:2px solid var(--gold);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.rate-box .rate-label{font-family:var(--serif);color:#e14a8b;font-size:15px}
+.rate-box .stars{display:flex;gap:2px;margin-left:auto}
+.rate-box .stars button{border:none;background:none;cursor:pointer;font-size:28px;line-height:1;
+  color:#ffce3a;padding:0 2px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+
+/* inline audio player */
+.player{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);
+  border-radius:14px;padding:10px 14px;margin:14px 0;box-shadow:var(--shadow)}
+.player .pp{flex-shrink:0;width:46px;height:46px;border-radius:50%;border:none;background:var(--red);
+  color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.player .meta{flex:1;min-width:0}
+.player .lbl{font-size:13.5px;font-weight:600;font-family:var(--serif);margin-bottom:6px;color:var(--red)}
+.player .track{height:6px;background:var(--line);border-radius:5px;overflow:hidden;cursor:pointer}
+.player .track > i{display:block;height:100%;width:0;background:var(--terracotta)}
+.player .time{font-size:11px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
+body[data-theme="kids"] .player{border:2px solid var(--gold)}
+
+/* kids tap-along segment buttons */
+.seg-wrap{margin:14px 0}
+.seg-wrap .lbl{font-size:14px;font-weight:600;font-family:var(--serif);margin-bottom:9px;color:var(--red)}
+.seg-list{display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;align-items:center;gap:12px;background:var(--paper);border:2px solid var(--gold);
+  border-radius:16px;padding:9px 12px;cursor:pointer;font:inherit;width:100%;text-align:left}
+.seg .n{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-family:var(--serif)}
+.seg .cap{font-family:var(--serif);font-size:15px;color:var(--ink)}
+.seg.playing{background:#fff;box-shadow:0 0 0 3px var(--gold)}
+.seg:active{transform:scale(.98)}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <button class="back" id="backBtn" aria-label="Back" style="visibility:hidden">‹</button>
+  <div class="title">Roma a Piedi <small id="crumb">WALKING TOUR · SCAFFOLD</small></div>
+  <div class="tone" id="tone" title="Tone">
+    <button data-tone="witty" class="active">Emperors</button>
+    <button data-tone="kids">Gladiators</button>
+  </div>
+  <span class="offline-badge" id="net">·</span>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-row"><span>Tour progress</span><span id="progTxt">0 / 5 stops</span></div>
+  <div class="bar"><i id="progBar"></i></div>
+</div>
+
+<main id="view"><!-- rendered by JS --></main>
+
+<script>
+/* =====================================================================
+   DATA — placeholder content. Real facts filled in during research.
+   Each site: fun facts carry {witty, kids} variants for the tone toggle.
+   ===================================================================== */
+const SITES = [
+  {
+    id:"trevi", n:1, name:"Trevi Fountain", it:"Fontana di Trevi",
+    photo:"images/trevi.jpg", credit:"NikonZ7II · CC BY-SA 4.0",
+    hook:"Baroque showstopper you'll hear before you see.",
+    area:"historic", timeHere:"20–30 min", cost:"Free", audio:true,
+    audioKids:["Look at this!","The sea god","Wild horses!","Grab a coin","Make a wish!","Secret mission","Let's go!"],
+    nearby:{gelato:"Il Gelato di San Crispino — artisan legend, 3 min away",water:"Nasone on Via del Lavatore, just behind the fountain",toilet:"Cafés around the piazza (buy a coffee to use them)"},
+    survival:{ ticket:"Free — no ticket", hours:"Open 24 hours · busiest 10:00–20:00",
+      dress:"None", etiquette:"No wading, sitting on the rim, or eating — all fined", gotcha:"Shoulder-to-shoulder at midday. Come before 9am or late evening, when it's floodlit." },
+    facts:[
+      { witty:"The god running the show isn't Neptune — it's Oceanus, an older, wilder sea-god, riding a shell-shaped chariot drawn by two sea-horses and their tritons.",
+        kids:"The giant man in the middle is Oceanus, a mighty sea god, riding a chariot made out of a big shell!",
+        deep:"The two horses are deliberately opposite — one rears up wild, one stays calm — standing for the changing moods of the sea. Every drop still arrives along the Aqua Virgo, an aqueduct built in 19 BC that has never stopped flowing." },
+      { witty:"Around €3,000 in coins is scooped out every single day and handed to the charity Caritas, which runs a supermarket for Rome's poor.",
+        kids:"People throw thousands of coins into the water every day — and it's all collected to help people who need it!", deep:"" },
+      { witty:"Finished in 1762 by Nicola Salvi, it's pure Baroque theatre — built straight onto the side of the Palazzo Poli, so an entire palace becomes its backdrop.",
+        kids:"The whole fountain is built onto the front of a real palace, like a giant stage!",
+        deep:"On the right sits a big stone vase, the 'Ace of Cups'. Legend says Salvi added it to block the view of a barber who kept sniping at his work from the shop next door." }
+    ],
+    look:["The 'Ace of Cups' — the oversized stone vase on the right balustrade","Oceanus's two sea-horses: one rearing and wild, one calm","The water vanishing under the street — it's leaving down the ancient aqueduct"],
+    scavenger:["Find the 'Ace of Cups' urn","Spot the calm horse vs the wild horse","Find where the water disappears under the street"],
+    trivia:[{q:"Which sea-god commands the fountain?",a:"Oceanus — not Neptune, as nearly everyone assumes."},
+      {q:"Where do all the tossed coins end up?",a:"Scooped out daily (~€3,000) and given to the charity Caritas."}],
+    ritual:{title:"Toss a coin 🪙",text:"Right hand, over your left shoulder. One coin = you'll return to Rome. Two = romance. Three = marriage.",counter:true},
+    next:{label:"Pantheon",mode:"Walk ~8 min",dir:"https://www.google.com/maps/dir/Trevi+Fountain/Pantheon,+Rome"}
+  },
+  {
+    id:"pantheon", n:2, name:"Pantheon", it:"Pantheon",
+    photo:"images/pantheon.jpg", credit:"NikonZ7II · CC BY-SA 4.0",
+    hook:"A 1,900-year-old dome engineers still can't fully explain.",
+    area:"historic", timeHere:"25–40 min", cost:"~€5", audio:true,
+    audioKids:["Look up!","A big hole!","Rain inside!","Perfect ball","Super old","Famous painter","Next stop!"],
+    nearby:{gelato:"Giolitti (5 min) — or Sant'Eustachio for Rome's best espresso",water:"Nasone in Piazza della Rotonda, out front",toilet:"Cafés on the square; no public WC right here"},
+    survival:{ ticket:"~€5 (free under 18) · book online to skip the line", hours:"~09:00–19:00 daily (last entry ~18:30)",
+      dress:"Working church — cover shoulders", etiquette:"Keep quiet; it's a church", gotcha:"Walk-up queue can be long. Pre-book a timed slot." },
+    facts:[
+      { witty:"Rebuilt by the emperor Hadrian around 125 AD, its dome is — nineteen centuries on — still the largest unreinforced concrete dome anywhere on Earth.",
+        kids:"This giant dome is almost 2,000 years old, and there's no steel at all holding it up!",
+        deep:"It's a hidden geometry trick: the height equals the diameter, so a perfect sphere would fit exactly inside. The concrete is heavy travertine at the base and light volcanic pumice near the top, so it doesn't crush itself." },
+      { witty:"The oculus — the round eye at the very top, nearly 9m wide — is completely open to the sky. Rain falls straight in, and drains away through holes in the sloped marble floor.",
+        kids:"There's a big round hole in the roof, and when it rains the water really does fall right inside!", deep:"" },
+      { witty:"Hadrian modestly kept the older inscription of Marcus Agrippa across the front — so for centuries the wrong man got the credit.",
+        kids:"The writing on the front names the wrong person — it's a bit of a trick!",
+        deep:"It survived where other Roman temples were torn down because it became a church in 609 AD. Raphael and two Italian kings are buried inside." }
+    ],
+    look:["Stand dead-centre under the oculus and look straight up","The drain holes set into the sloped marble floor","Raphael's tomb, tucked into a side niche"],
+    scavenger:["Find Raphael's tomb","Count the rows of coffers in the dome","Find a floor drain hole"],
+    trivia:[{q:"What's the opening at the top of the dome called?",a:"The oculus — about 9m across, and open to the sky."},
+      {q:"Why has it survived so intact?",a:"It's been a church since 609 AD, so it was never demolished."}],
+    ritual:null,
+    next:{label:"St Peter's Square (Vatican)",mode:"Transit ~25–30 min",dir:"https://www.google.com/maps/dir/Pantheon,+Rome/St.+Peter's+Square"}
+  },
+  {
+    id:"vatican", n:3, name:"St Peter's Square", it:"Piazza San Pietro",
+    photo:"images/vatican.jpg", credit:"Diliff · CC BY-SA 3.0",
+    hook:"Bernini's stone arms, built to embrace the world.",
+    area:"vatican", timeHere:"30–45 min", cost:"Free (square)", audio:true,
+    audioKids:["Tiny country!","Giant hug","So many saints","Magic spot","Ancient needle","Shh!","Next stop!"],
+    nearby:{gelato:"Gelateria Old Bridge — by the Vatican walls, near the Museums",water:"Nasoni around the edges of the square",toilet:"Free WC near the basilica exit / inside the Museums"},
+    survival:{ ticket:"Square free · basilica free (security screening)", hours:"Square always open · basilica ~07:00–19:00 (to 18:00 winter)",
+      dress:"Strict — cover shoulders & knees for the basilica", etiquette:"Bag/security check to enter the basilica", gotcha:"Basilica security queue can be very long — go early." },
+    facts:[
+      { witty:"Bernini wrapped the piazza in two vast curved colonnades — 284 columns, four rows deep, crowned by 140 statues of saints — designed as two arms reaching out to embrace the faithful.",
+        kids:"These huge curved rows of columns are shaped like two giant arms giving everyone a big hug!",
+        deep:"You're standing in Vatican City: at about 49 hectares, the smallest country in the world — with its own post office, radio station and even a railway." },
+      { witty:"Find one of the two round discs set into the pavement and stand on it: from that exact spot, the four rows of columns line up and appear as a single row.",
+        kids:"Stand on the round stone in the ground, look at the columns, and watch them all line up into one — like magic!", deep:"" },
+      { witty:"The obelisk at the centre is Egyptian, older than Rome itself. Re-raising it here in 1586 took 900 men and 140 horses.",
+        kids:"That tall pointy stone came all the way from Egypt, and it's thousands of years old!",
+        deep:"During the lift, the crowd was ordered to stay silent on pain of death — until a sailor risked it and yelled 'water on the ropes!', soaking them so they wouldn't snap under the strain." }
+    ],
+    look:["The two round discs where the colonnade lines up into a single row","The Egyptian obelisk at the centre — notice it has no hieroglyphs","The 140 saints standing along the rooftop"],
+    scavenger:["Stand on a focal-point disc","Count the fountains","Find the cross on top of the obelisk"],
+    trivia:[{q:"Who designed the square?",a:"Gian Lorenzo Bernini, in the 1660s."},
+      {q:"What country are you standing in?",a:"Vatican City — the smallest country in the world."}],
+    ritual:null,
+    next:{label:"Sistine Chapel",mode:"Walk ~10 min to Museums entrance",dir:"https://www.google.com/maps/dir/St.+Peter's+Square/Vatican+Museums"}
+  },
+  {
+    id:"sistine", n:4, name:"Sistine Chapel", it:"Cappella Sistina",
+    photo:"images/sistine.jpg", credit:"Snowdog · CC BY-SA 3.0",
+    hook:"The ceiling a sculptor painted while insisting he wasn't a painter.",
+    area:"vatican", timeHere:"Allow 2–3 hr for whole Museums", cost:"Vatican Museums ticket", audio:true,
+    audioKids:["Look up high!","Standing up!","Almost touching","Hidden face","Choosing a pope","No photos!","Next stop!"],
+    nearby:{gelato:"None inside — hit Old Bridge after you exit the Museums",water:"Water fountains in the Museums courtyards",toilet:"Toilets throughout the Vatican Museums"},
+    survival:{ ticket:"Inside the Vatican Museums — book a timed slot (sells out)", hours:"Mon–Sat, ~09:00–18:00 · closed most Sundays",
+      dress:"Strict — cover shoulders & knees", etiquette:"NO photos · silence is enforced", gotcha:"It's the finale of a ~1.5km gallery route — allow 2–3 hrs, and book well ahead." },
+    facts:[
+      { witty:"Between 1508 and 1512 Michelangelo covered the ceiling with over 300 figures — and no, contrary to the legend, he did not lie on his back to do it. He painted standing, craning upward, for four years.",
+        kids:"One artist painted this whole enormous ceiling, standing up high on wooden scaffolding — and it took him four whole years!",
+        deep:"He thought of himself as a sculptor and resented the whole commission. In the later Last Judgment on the altar wall, he painted his own face into the flayed skin held by St Bartholomew — a sly self-portrait." },
+      { witty:"Reach out with your eyes to the most famous fingers in art: God and Adam, almost — but not quite — touching.",
+        kids:"Find the two hands reaching for each other, with the fingertips almost touching. It's the most famous painting in the world!", deep:"" },
+      { witty:"This is where the cardinals lock themselves away to elect a new pope — the conclave — sending up white smoke when they've decided.",
+        kids:"This is the secret room where important people meet to choose a brand-new pope!",
+        deep:"When Michelangelo's nudes later scandalised the Church, an artist was hired to paint on loincloths — earning him the nickname 'the breeches-maker'." }
+    ],
+    look:["Put the phone away — no photos allowed. Just look up","The almost-touching fingers of the Creation of Adam","The self-portrait hidden in a saint's flayed skin (Last Judgment)"],
+    scavenger:["Find the Creation of Adam's fingers","Find the self-portrait in the flayed skin","Spot the later-added loincloths"],
+    trivia:[{q:"Did Michelangelo paint the ceiling lying down?",a:"No — he painted standing up, leaning back, for four years."},
+      {q:"What else happens in this room?",a:"The conclave — cardinals meet here in secret to elect the Pope."}],
+    ritual:null,
+    next:{label:"Colosseum",mode:"Transit ~30 min",dir:"https://www.google.com/maps/dir/Vatican+Museums/Colosseum"}
+  },
+  {
+    id:"colosseum", n:5, name:"Colosseum", it:"Colosseo",
+    photo:"images/colosseum.jpg", credit:"FeaturedPics · CC BY-SA 4.0",
+    hook:"Rome's 50,000-seat spectacle machine.",
+    area:"historic", timeHere:"1–2 hr (with Forum)", cost:"Timed ticket", audio:true,
+    audioKids:["Huge arena!","Built fast","Gladiators!","Secret tunnels","Eighty doors","The name","You did it!"],
+    nearby:{gelato:"Cafés along Via Labicana (touristy — keep expectations low)",water:"Nasone by the Colosseo metro exit",toilet:"WC inside the Colosseum & the Forum"},
+    survival:{ ticket:"Timed-entry — BOOK AHEAD (ticket includes Forum + Palatine)", hours:"~09:00 to ~1 hr before sunset",
+      dress:"None", etiquette:"Bag/security screening at entry", gotcha:"Walk-up is often sold out. Almost no shade — bring a hat and water." },
+    facts:[
+      { witty:"The Romans called it the Flavian Amphitheatre. Raised in just eight years and opened around 80 AD, it could hold roughly 50,000 spectators.",
+        kids:"This giant stadium is almost 2,000 years old, and it could hold fifty thousand cheering people!",
+        deep:"Its nickname may come not from its size but from the Colossus of Nero — a 30m bronze statue that once stood right beside it." },
+      { witty:"Eighty numbered archways let the whole crowd pour in and take their seats in minutes — the blueprint for every stadium since.",
+        kids:"There were eighty doorways, so all those people could get in and out really, really fast!", deep:"" },
+      { witty:"The arena floor is gone, so you now look straight down into the hypogeum — the underground maze of cells, tunnels and lifts beneath the sand.",
+        kids:"Look down into the middle! Underneath were secret tunnels with lifts that raised wild animals up into the arena.",
+        deep:"Trap-doors and pulley-lifts hauled animals and scenery up into daylight mid-show, appearing as if by magic. A wooden section of floor has been rebuilt so you can picture it." }
+    ],
+    look:["The exposed hypogeum tunnels where the arena floor used to be","The rebuilt wooden section of the arena floor","The tiers of seating — the best seats were lowest, nearest the action"],
+    scavenger:["Find the reconstructed arena-floor section","Spot a seat number","Find the cross marking the arena"],
+    trivia:[{q:"What was its real Roman name?",a:"The Flavian Amphitheatre — after the emperors who built it."},
+      {q:"Where did the name 'Colosseum' come from?",a:"Probably the Colossus of Nero, a giant statue that stood next door."}],
+    ritual:null,
+    next:null
+  }
+];
+
+/* Itinerary legs (from your parking spot) */
+const ITINERARY_START = {label:"Parcheggio Saba — Villa Borghese", note:"Your car park (outside the ZTL — safe to drive to)"};
+
+/* "Suggest a stop" — mailto to the owner, body formatted to paste straight back */
+const REQUEST_EMAIL = "jump-decay-work@duck.com";
+function buildRequestMailto(){
+  const subject = "Rome tour — new site request";
+  const body =
+`Hi! I'd like to suggest a stop for the Rome walking tour.
+
+----- fill this in (leave the labels) -----
+Site name:
+City / where it is:
+Area — Historic Centre / Vatican / Other:
+Why it's worth adding (a fun fact or two):
+Anything to watch out for (tickets, dress code, etc.):
+Suggested by:
+-------------------------------------------`;
+  return `mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+/* Pre-trip booking checklist */
+const BOOKINGS = [
+  {t:"Colosseum timed-entry ticket", d:"Sells out — book the exact time slot. Combined ticket includes Roman Forum & Palatine.", url:"https://ticketing.colosseo.it/en/", note:"official"},
+  {t:"Vatican Museums + Sistine Chapel", d:"Book a timed entry. Closed most Sundays — pick a weekday. This is your longest visit.", url:"https://tickets.museivaticani.va/", note:"official"},
+  {t:"Pantheon ticket (~€5)", d:"Small fee since 2023. Pre-book to skip the walk-up queue.", url:"https://www.museiitaliani.it/", note:"verify link"},
+];
+const PACKING = [
+  "Dress code layer — scarf/shawl to cover shoulders & knees (Vatican + St Peter's)",
+  "Refillable water bottle (fill free at Rome's nasoni fountains)",
+  "Comfortable shoes — this is a lot of walking",
+  "Confirm your trip is a WEEKDAY (Vatican closed most Sundays)",
+  "Screenshots of all tickets, in case of no signal",
+];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const store = {
+  get tone(){ return localStorage.getItem('tone')||'witty'; },
+  set tone(v){ localStorage.setItem('tone',v); },
+  done(id){ return localStorage.getItem('done_'+id)==='1'; },
+  setDone(id,v){ localStorage.setItem('done_'+id, v?'1':'0'); },
+  scav(id,i){ return localStorage.getItem(`scav_${id}_${i}`)==='1'; },
+  setScav(id,i,v){ localStorage.setItem(`scav_${id}_${i}`, v?'1':'0'); },
+  coins(){ return +(localStorage.getItem('coins')||0); },
+  setCoins(n){ localStorage.setItem('coins', Math.max(0,n)); },
+  rating(id){ return +(localStorage.getItem('rate_'+id)||0); },
+  setRating(id,n){ localStorage.setItem('rate_'+id, n); },
+};
+
+/* =====================================================================
+   RENDER HELPERS
+   ===================================================================== */
+const view = document.getElementById('view');
+const esc = s => (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function tbd(t){ return t && t.includes('[TBD') ? `<span class="tbd">TBD</span> ${esc(t.replace(/\[TBD[^\]]*\]\s*/,''))}` : esc(t); }
+
+function updateProgress(){
+  const n = SITES.filter(s=>store.done(s.id)).length;
+  document.getElementById('progTxt').textContent = `${n} / ${SITES.length} stops`;
+  document.getElementById('progBar').style.width = (n/SITES.length*100)+'%';
+}
+
+/* line icons for Classy mode; big emoji for Gladiator mode */
+const ICON = {
+  tour:      {kids:'⚔️', adult:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>'},
+  historic:  {kids:'🏛️', adult:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l9-5 9 5M5 9v9M12 9v9M19 9v9M4 18h16"/></svg>'},
+  vatican:   {kids:'🛡️', adult:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v3M10.5 4.5h3M6 20v-8a6 6 0 0 1 12 0v8M4 20h16"/></svg>'},
+  map:       {kids:'🗺️', adult:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>'},
+  checklist: {kids:'🎒', adult:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>'},
+  request:   {kids:'✉️', adult:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'},
+};
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  crumb('WALKING TOUR');
+  const kids = curTheme()==='kids';
+  const ic = k => kids ? ICON[k].kids : ICON[k].adult;
+  const hero = kids
+    ? `<div class="hero"><h1>Roma a Piedi</h1><p>⚔️ Gladiator mode! Conquer 5 epic wonders, hunt hidden treasures, and become a Roman legend! 🛡️</p></div>`
+    : `<div class="hero"><h1>Roma a Piedi</h1><p>A one-day walking tour of five wonders — history, stories, and the details most visitors miss.</p></div>`;
+  const items = [
+    ['tour','#/tour','Start the Tour','Guided route from your car park'],
+    ['historic','#/area/historic','Historic Centre','Trevi · Pantheon · Colosseum'],
+    ['vatican','#/area/vatican','Vatican',"St Peter's Square · Sistine Chapel"],
+    ['map','#/map','Map','All five stops &amp; the route'],
+    ['checklist','#/checklist','Before You Go','Book tickets · what to pack'],
+    ['request',buildRequestMailto(),'Suggest a stop','Email us a site to add'],
+  ].map(([k,href,b,s])=>`<a href="${href}"><span class="ico">${ic(k)}</span><div><b>${b}</b><span>${s}</span></div></a>`).join('');
+  view.innerHTML = `${hero}<nav class="menu">${items}</nav>
+    <p class="footer-note">Roma a Piedi · your one-day Rome walking tour</p>`;
+}
+
+/* ---------- AREA ---------- */
+function renderArea(area){
+  const label = area==='historic' ? 'Historic Centre' : 'Vatican';
+  crumb(label.toUpperCase());
+  const cards = SITES.filter(s=>s.area===area).map(siteCard).join('');
+  view.innerHTML = `<h1 style="margin:6px 0 14px">${label}</h1>${cards}`;
+}
+function siteCard(s){
+  return `<a href="#/site/${s.id}" style="text-decoration:none;color:inherit"><div class="card">
+    ${s.photo ? `<img class="photo-img" src="${s.photo}" alt="${esc(s.name)}" loading="lazy">`
+      : `<div class="photo">📷 Photo: ${esc(s.name)}<br><span class="tbd">Wikimedia TBD</span></div>`}
+    <div class="body">
+      <h2>${s.n}. ${esc(s.name)} ${store.done(s.id)?'✓':''}</h2>
+      <p class="hook">${esc(s.hook)}</p>
+      <div class="meta"><span class="pill">⏱ ${esc(s.timeHere)}</span><span class="pill">🎟 ${esc(s.cost)}</span></div>
+    </div></div></a>`;
+}
+
+/* ---------- SITE ---------- */
+function renderSite(id){
+  const s = SITES.find(x=>x.id===id); if(!s) return renderHome();
+  crumb(s.name.toUpperCase());
+  const kids = curTheme()==='kids';
+  const sv=s.survival;
+  const facts = s.facts.map(f=>{
+    const txt = f[store.tone]||f.witty;
+    return `<div class="fact"><p>${tbd(txt)}</p>${f.deep?
+      `<details class="deep"><summary>Deep cut</summary><div class="inner">${tbd(f.deep)}</div></details>`:''}</div>`;
+  }).join('');
+  const look = s.look.map(l=>`<li>${tbd(l)}</li>`).join('');
+  const scav = s.scavenger.map((t,i)=>`<li class="${store.scav(s.id,i)?'done':''}" data-scav="${i}">
+      <input type="checkbox" ${store.scav(s.id,i)?'checked':''}><span>${esc(t)}</span></li>`).join('');
+  const triv = s.trivia.map((t,i)=>`<div class="trivia" data-triv="${i}">
+      <div class="q">${tbd(t.q)}</div><button>Reveal answer</button><div class="a">${tbd(t.a)}</div></div>`).join('');
+  const ritual = s.ritual ? `<div class="ritual"><h3>${esc(s.ritual.title)}</h3><p>${esc(s.ritual.text)}</p>
+      ${s.ritual.counter?`<div class="counter"><button data-coin="-1">–</button><b id="coinN">${store.coins()}</b>
+      <span>coins tossed</span><button data-coin="1">+</button></div>`:''}</div>` : '';
+  const next = s.next ? `<div class="nextstop"><div class="leg"><small>NEXT STOP · ${esc(s.next.mode)}</small>
+      <b>${esc(s.next.label)} →</b></div><a href="${s.next.dir}" target="_blank" rel="noopener">Directions ↗</a></div>` : '';
+
+  // Gladiators (kids) drop the survival box, get a friendlier visited label + a star rating
+  const survivalHtml = kids ? '' : `<details class="survival" open><summary><span class="sv-ico"></span>Need to know</summary><div class="grid">
+      <div class="kv"><span class="k">Ticket</span><span>${tbd(sv.ticket)}</span></div>
+      <div class="kv"><span class="k">Hours</span><span>${tbd(sv.hours)}</span></div>
+      <div class="kv"><span class="k">Dress</span><span>${tbd(sv.dress)}</span></div>
+      <div class="kv"><span class="k">Etiquette</span><span>${tbd(sv.etiquette)}</span></div>
+      <div class="kv"><span class="k">Time here</span><span>${esc(s.timeHere)}</span></div>
+      <div class="gotcha">⚡ ${tbd(sv.gotcha)}</div>
+    </div></details>`;
+  let playerHtml = '';
+  if(kids && s.audio && s.audioKids){
+    // kids get a row of tap-along segment buttons instead of one long clip
+    const chips = s.audioKids.map((cap,i)=>`<button class="seg" data-seg="${i}" data-num="${i+1}"
+        data-src="audio/${s.id}_gladiators_${i+1}.mp3"><span class="n">${i+1}</span><span class="cap">${esc(cap)}</span></button>`).join('');
+    playerHtml = `<div class="seg-wrap"><div class="lbl">Listen — tap each one! 🎧</div>
+      <div class="seg-list" data-seglist>${chips}</div><audio data-segaudio preload="none"></audio></div>`;
+  } else if(!kids && s.audio){
+    playerHtml = `<div class="player" data-audio>
+      <button class="pp" aria-label="Play narration">▶</button>
+      <div class="meta"><div class="lbl">Listen — narrated tour</div>
+        <div class="track"><i></i></div>
+        <div class="time"><span class="cur">0:00</span> / <span class="dur">0:00</span></div>
+      </div>
+      <audio preload="metadata" src="audio/${s.id}_emperors.mp3"></audio></div>`;
+  }
+  const visitLabel = kids ? "I've been here! 🎉" : "Mark this stop as visited";
+  const rateHtml = kids ? `<div class="rate-box"><span class="rate-label">How epic was it?</span>
+      <div class="stars" data-rate>${[1,2,3,4,5].map(n=>`<button data-star="${n}" aria-label="Rate ${n} of 5">${store.rating(s.id)>=n?'★':'☆'}</button>`).join('')}</div></div>` : '';
+
+  view.innerHTML = `
+    <div class="card">${s.photo
+      ? `<div class="hero-wrap"><img src="${s.photo}" alt="${esc(s.name)}"><span class="credit">${esc(s.credit||'')}</span></div>`
+      : `<div class="photo">📷 Hero: ${esc(s.name)}<br><span class="tbd">Wikimedia TBD</span></div>`}</div>
+    <h1 style="margin:2px 0 2px">${esc(s.name)}</h1>
+    <p class="hint" style="margin:0 0 4px">${esc(s.it)} · ${esc(s.hook)}</p>
+
+    ${playerHtml}
+    ${survivalHtml}
+
+    <label class="checklist" style="display:block"><li class="${store.done(s.id)?'done':''}" data-visit style="font-weight:600">
+      <input type="checkbox" ${store.done(s.id)?'checked':''}><span>${visitLabel}</span></li></label>
+    ${rateHtml}
+
+    <div class="section-label">Fun facts</div>${facts}
+    <div class="section-label">Look for this ★</div><ul class="checklist" style="pointer-events:none">${look}</ul>
+    <div class="section-label">Scavenger hunt</div><ul class="checklist" data-scavlist>${scav}</ul>
+    <div class="section-label">Trivia</div>${triv}
+    ${ritual}
+    <div class="section-label">Nearby</div>
+    <div class="nearby-list">
+      <div class="nb"><span class="ico">🍦</span><div><b>Gelato</b> ${s.nearby?esc(s.nearby.gelato):'—'}</div></div>
+      <div class="nb"><span class="ico">💧</span><div><b>Water</b> ${s.nearby?esc(s.nearby.water):'—'}</div></div>
+      <div class="nb"><span class="ico">🚻</span><div><b>Toilet</b> ${s.nearby?esc(s.nearby.toilet):'—'}</div></div>
+    </div>
+    ${next}`;
+
+  // wire interactions
+  view.querySelector('[data-visit]')?.addEventListener('click',e=>{
+    if(e.target.tagName!=='INPUT'){ const cb=e.currentTarget.querySelector('input'); cb.checked=!cb.checked; }
+    const cb=e.currentTarget.querySelector('input'); store.setDone(s.id,cb.checked);
+    e.currentTarget.classList.toggle('done',cb.checked); updateProgress();
+  });
+  view.querySelectorAll('[data-scavlist] li').forEach(li=>li.addEventListener('click',e=>{
+    if(e.target.tagName!=='INPUT'){ const cb=li.querySelector('input'); cb.checked=!cb.checked; }
+    const i=+li.dataset.scav, cb=li.querySelector('input'); store.setScav(s.id,i,cb.checked); li.classList.toggle('done',cb.checked);
+  }));
+  view.querySelectorAll('.trivia').forEach(t=>t.querySelector('button').addEventListener('click',()=>t.classList.add('reveal')));
+  view.querySelectorAll('[data-coin]').forEach(b=>b.addEventListener('click',()=>{
+    store.setCoins(store.coins()+ (+b.dataset.coin)); document.getElementById('coinN').textContent=store.coins();
+  }));
+  const stars = view.querySelector('[data-rate]');
+  if(stars) stars.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const n=+b.dataset.star; store.setRating(s.id, store.rating(s.id)===n?0:n); // tap same star again to clear
+    stars.querySelectorAll('button').forEach(x=>x.textContent = store.rating(s.id)>=(+x.dataset.star)?'★':'☆');
+  }));
+  const pl = view.querySelector('[data-audio]');
+  if(pl){
+    const a=pl.querySelector('audio'), btn=pl.querySelector('.pp'), fill=pl.querySelector('.track > i'),
+          cur=pl.querySelector('.cur'), dur=pl.querySelector('.dur'), track=pl.querySelector('.track');
+    const fmt=t=>{t=Math.max(0,t|0);return (t/60|0)+':'+String(t%60).padStart(2,'0');};
+    btn.addEventListener('click',()=>{ a.paused ? a.play() : a.pause(); });
+    a.addEventListener('play',()=>btn.textContent='⏸');
+    a.addEventListener('pause',()=>btn.textContent='▶');
+    a.addEventListener('ended',()=>{ btn.textContent='▶'; fill.style.width='0%'; });
+    a.addEventListener('loadedmetadata',()=>{ dur.textContent=fmt(a.duration); });
+    a.addEventListener('timeupdate',()=>{ fill.style.width=((a.currentTime/a.duration*100)||0)+'%'; cur.textContent=fmt(a.currentTime); });
+    track.addEventListener('click',e=>{ const r=track.getBoundingClientRect(); if(a.duration) a.currentTime=(e.clientX-r.left)/r.width*a.duration; });
+  }
+  const segwrap = view.querySelector('[data-seglist]');
+  if(segwrap){
+    const audio = view.querySelector('[data-segaudio]');
+    let cur = null;
+    const reset = b => { b.classList.remove('playing'); b.querySelector('.n').textContent = b.dataset.num; };
+    segwrap.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>{
+      if(cur===b && !audio.paused){ audio.pause(); return; }   // tap the playing one to pause
+      if(cur) reset(cur);
+      cur = b; audio.src = b.dataset.src; audio.play();
+    }));
+    audio.addEventListener('play',()=>{ if(cur) cur.querySelector('.n').textContent='⏸', cur.classList.add('playing'); });
+    audio.addEventListener('pause',()=>{ if(cur) cur.querySelector('.n').textContent=cur.dataset.num; });
+    audio.addEventListener('ended',()=>{ if(cur){ reset(cur); cur=null; } });
+  }
+}
+
+/* ---------- TOUR (itinerary) ---------- */
+function renderTour(){
+  crumb('THE ROUTE');
+  const startLeg = `<div class="leg-item"><div class="dot"><i style="background:var(--gold)"></i><div class="rail"></div></div>
+    <div class="content"><span class="stop">🅿️ ${esc(ITINERARY_START.label)}</span>
+    <div class="hint">${esc(ITINERARY_START.note)}</div></div></div>`;
+  const stops = SITES.map((s,idx)=>{
+    const prevNext = idx===0 ? {mode:"Walk ~12 min",} : SITES[idx-1].next;
+    const rail = idx<SITES.length-1 || true;
+    return `<div class="leg-item"><div class="dot"><i></i>${idx<SITES.length-1?'<div class="rail"></div>':''}</div>
+      <div class="content">
+        <div class="transit">➜ ${esc(prevNext.mode||'')}</div><br>
+        <a class="stop" href="#/site/${s.id}">${s.n}. ${esc(s.name)} ${store.done(s.id)?'✓':''}</a>
+        <div class="hint">${esc(s.hook)}</div>
+      </div></div>`;
+  }).join('');
+  view.innerHTML = `<h1 style="margin:6px 0 4px">The Route</h1>
+    <p class="hint" style="margin:0 0 16px">Suggested order from your car park. Tap any stop to open it.</p>
+    ${startLeg}${stops}
+    <p class="footer-note">Walking &amp; transit times are rough estimates — tap a stop for live directions.</p>`;
+}
+
+/* ---------- MAP ---------- */
+function renderMap(){
+  crumb('MAP');
+  // schematic placeholder map (offline, no tiles). Real static map added later.
+  const pins = SITES.map(s=>`<li><span class="num">${s.n}</span> ${esc(s.name)}
+     <a href="${s.next?s.next.dir:'#'}" target="_blank" rel="noopener">directions ↗</a></li>`).join('');
+  view.innerHTML = `<h1 style="margin:6px 0 10px">Map</h1>
+    <div class="mapbox">
+      <svg viewBox="0 0 340 240" role="img" aria-label="Schematic route map placeholder">
+        <rect width="340" height="240" fill="#eae0cc"/>
+        <path d="M35 60 L120 120" stroke="#c26a4a" stroke-width="3" stroke-dasharray="2 6" fill="none"/>
+        <path d="M120 120 L200 100" stroke="#c26a4a" stroke-width="3" stroke-dasharray="2 6" fill="none"/>
+        <path d="M200 100 L70 175" stroke="#8a2f2a" stroke-width="3" stroke-dasharray="8 5" fill="none"/>
+        <path d="M70 175 L95 200" stroke="#8a2f2a" stroke-width="3" stroke-dasharray="8 5" fill="none"/>
+        <path d="M95 200 L270 165" stroke="#8a2f2a" stroke-width="3" stroke-dasharray="8 5" fill="none"/>
+        <g font-family="serif" font-size="13" fill="#fff" text-anchor="middle">
+          <circle cx="35" cy="60" r="13" fill="#8a2f2a"/><text x="35" y="65">1</text>
+          <circle cx="120" cy="120" r="13" fill="#8a2f2a"/><text x="120" y="125">2</text>
+          <circle cx="200" cy="100" r="13" fill="#8a2f2a"/><text x="200" y="105">3</text>
+          <circle cx="70" cy="175" r="13" fill="#8a2f2a"/><text x="70" y="180">4</text>
+          <circle cx="270" cy="165" r="13" fill="#8a2f2a"/><text x="270" y="170">5</text>
+        </g>
+        <text x="170" y="228" font-size="11" fill="#8a7a5e" text-anchor="middle" font-family="sans-serif">Schematic placeholder — real map TBD (dashed = transit)</text>
+      </svg>
+    </div>
+    <ul class="map-pin-label">${pins}</ul>`;
+}
+
+/* ---------- CHECKLIST ---------- */
+function renderChecklist(){
+  crumb('BEFORE YOU GO');
+  const books = BOOKINGS.map(b=>`<div class="book"><h3>${esc(b.t)}</h3><p>${esc(b.d)}</p>
+     <a class="btn" href="${b.url}" target="_blank" rel="noopener">Book / info ↗</a>
+     <span class="verify">${b.note==='official'?'official site':'verify link ⚠'}</span></div>`).join('');
+  const pack = PACKING.map(p=>`<li>${esc(p)}</li>`).join('');
+  view.innerHTML = `<h1 style="margin:6px 0 4px">Before You Go</h1>
+    <p class="hint" style="margin:0 0 14px">Book these <b>before</b> you travel — the big two sell out.</p>
+    <div class="section-label">Book ahead</div>${books}
+    <div class="section-label">Pack / remember</div>
+    <ul class="checklist">${pack.replace(/<li>/g,'<li><input type="checkbox">')}</ul>
+    <div class="gotcha" style="margin-top:14px">🚗 Driving in: your Villa Borghese car park is outside the ZTL, so you're fine — but do NOT drive into the historic centre (camera fines).</div>`;
+}
+
+/* =====================================================================
+   ROUTER
+   ===================================================================== */
+function crumb(t){ document.getElementById('crumb').textContent = t; }
+function route(){
+  const h = location.hash.replace(/^#\/?/,'').split('/');
+  const backBtn = document.getElementById('backBtn');
+  backBtn.style.visibility = (h[0] && h[0]!=='') ? 'visible' : 'hidden';
+  window.scrollTo(0,0);
+  switch(h[0]){
+    case 'tour': renderTour(); break;
+    case 'area': renderArea(h[1]); break;
+    case 'site': renderSite(h[1]); break;
+    case 'map': renderMap(); break;
+    case 'checklist': renderChecklist(); break;
+    default: renderHome();
+  }
+  updateProgress();
+}
+window.addEventListener('hashchange', route);
+document.getElementById('backBtn').addEventListener('click',()=>history.back());
+
+/* tone toggle — also flips the whole theme (Classy ⇄ Gladiator) */
+function curTheme(){ return store.tone==='kids' ? 'kids' : 'adult'; }
+function applyTheme(){ document.body.dataset.theme = curTheme();
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content = curTheme()==='kids' ? '#ff6fb5' : '#6a2137'; }
+document.getElementById('tone').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  store.tone=b.dataset.tone;
+  document.querySelectorAll('#tone button').forEach(x=>x.classList.toggle('active',x===b));
+  applyTheme();
+  route(); // re-render current view with new tone + theme
+});
+(function initTone(){
+  document.querySelectorAll('#tone button').forEach(b=>b.classList.toggle('active',b.dataset.tone===store.tone));
+  applyTheme();
+})();
+
+/* online/offline badge */
+function net(){ const el=document.getElementById('net'); const on=navigator.onLine;
+  el.textContent='●'; el.title = on?'Online':'Offline (works from cache)'; el.classList.toggle('offline',!on); }
+window.addEventListener('online',net); window.addEventListener('offline',net); net();
+
+/* register the service worker so the whole guide works offline once installed */
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+
+route();
+</script>
+</body>
+</html>
