@@ -1,8 +1,8 @@
 /* Roma a Piedi — service worker: precache the whole guide for offline use */
-const CACHE = 'roma-a-piedi-v2';
+const CACHE = 'roma-a-piedi-v3';
 
 const SITES = ['spanishsteps', 'trevi', 'pantheon', 'navona', 'vatican', 'sistine', 'colosseum'];
-const NO_AUDIO = ['navona']; // audio pending (ElevenLabs quota)
+const NO_AUDIO = []; // all sites now have audio
 
 const AUDIO = [];
 SITES.filter(s => !NO_AUDIO.includes(s)).forEach(s => {
