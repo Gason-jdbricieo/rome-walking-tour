@@ -287,7 +287,33 @@ body[data-theme="kids"] .player{border:2px solid var(--gold)}
    ===================================================================== */
 const SITES = [
   {
-    id:"trevi", n:1, name:"Trevi Fountain", it:"Fontana di Trevi",
+    id:"spanishsteps", n:1, name:"Spanish Steps", it:"Piazza di Spagna",
+    photo:"images/spanishsteps.jpg", credit:"Arnaud 25 · CC BY-SA 3.0",
+    hook:"135 Baroque steps with a very confused nationality.",
+    area:"historic", timeHere:"15–20 min", cost:"Free", audio:true,
+    audioKids:["Count the steps!","A leaky boat","Silly name","Up to the top","Famous visitors","Don't sit down!","Next stop!"],
+    survival:{ ticket:"Free", hours:"Open 24 hours", dress:"None",
+      etiquette:"No sitting on the steps, or eating/drinking on them — fined", gotcha:"Heaving midday; magic at dawn or dusk. Right by your car park." },
+    facts:[
+      { witty:"135 steps of travertine cascade up to the French church of Trinità dei Monti — finished in 1725 as the grandest staircase in Rome.",
+        kids:"There are 135 steps here, climbing all the way up to a church at the very top!",
+        deep:"The name is a lovely muddle: they're the 'Spanish' Steps (after the Spanish embassy on the square), but a French diplomat's money paid for them, and they climb to a French church." },
+      { witty:"At the foot sits the Barcaccia — the 'leaky boat' fountain, half-sunk into the pavement, carved around 1627 by Pietro Bernini, father of the more famous Gian Lorenzo.",
+        kids:"See the fountain shaped like a boat that looks like it's sinking? That's the 'leaky boat'!", deep:"" },
+      { witty:"This was the epicentre of the Grand Tour — poets and painters lodged all around. John Keats died in the pink house to the right of the steps, aged just 25.",
+        kids:"Long ago, famous poets and artists lived right here — one even lived in that pink house next to the steps!",
+        deep:"That pink house is now the Keats-Shelley Memorial House, a little museum to the Romantic poets." }
+    ],
+    look:["The Barcaccia — the half-sunken 'leaky boat' fountain at the base","The view over Rome from the terrace at the top","The pink Keats-Shelley House, right of the steps"],
+    scavenger:["Find the 'leaky boat' fountain","Count the steps as you climb","Spot the two bell-towers of the church at the top"],
+    trivia:[{q:"Who actually paid for the Spanish Steps?",a:"A French diplomat — despite the 'Spanish' name."},
+      {q:"How many steps are there?",a:"135."}],
+    nearby:{gelato:"Venchi — chocolate + gelato, a minute away",water:"Nasone in Piazza di Spagna",toilet:"Cafés around the square (buy something)"},
+    ritual:null,
+    next:{label:"Trevi Fountain",mode:"Walk ~12 min",dir:"https://www.google.com/maps/dir/Spanish+Steps,+Rome/Trevi+Fountain"}
+  },
+  {
+    id:"trevi", n:2, name:"Trevi Fountain", it:"Fontana di Trevi",
     photo:"images/trevi.jpg", credit:"NikonZ7II · CC BY-SA 4.0",
     hook:"Baroque showstopper you'll hear before you see.",
     area:"historic", timeHere:"20–30 min", cost:"Free", audio:true,
@@ -313,7 +339,7 @@ const SITES = [
     next:{label:"Pantheon",mode:"Walk ~8 min",dir:"https://www.google.com/maps/dir/Trevi+Fountain/Pantheon,+Rome"}
   },
   {
-    id:"pantheon", n:2, name:"Pantheon", it:"Pantheon",
+    id:"pantheon", n:3, name:"Pantheon", it:"Pantheon",
     photo:"images/pantheon.jpg", credit:"NikonZ7II · CC BY-SA 4.0",
     hook:"A 1,900-year-old dome engineers still can't fully explain.",
     area:"historic", timeHere:"25–40 min", cost:"~€5", audio:true,
@@ -336,10 +362,36 @@ const SITES = [
     trivia:[{q:"What's the opening at the top of the dome called?",a:"The oculus — about 9m across, and open to the sky."},
       {q:"Why has it survived so intact?",a:"It's been a church since 609 AD, so it was never demolished."}],
     ritual:null,
-    next:{label:"St Peter's Square (Vatican)",mode:"Transit ~25–30 min",dir:"https://www.google.com/maps/dir/Pantheon,+Rome/St.+Peter's+Square"}
+    next:{label:"Piazza Navona",mode:"Walk ~5 min",dir:"https://www.google.com/maps/dir/Pantheon,+Rome/Piazza+Navona"}
   },
   {
-    id:"vatican", n:3, name:"St Peter's Square", it:"Piazza San Pietro",
+    id:"navona", n:4, name:"Piazza Navona", it:"Piazza Navona",
+    photo:"images/navona.jpg", credit:"NikonZ7II · CC BY-SA 4.0",
+    hook:"A baroque square shaped like the racetrack beneath it.",
+    area:"historic", timeHere:"15–25 min", cost:"Free", audio:false,
+    audioKids:["A racetrack!","Four rivers","The hidden face","A grumpy statue","Pointy top","Splash party","Next stop!"],
+    survival:{ ticket:"Free", hours:"Open 24 hours", dress:"None",
+      etiquette:"Restaurants on the square are pricey/touristy — eat a street away", gotcha:"Lovely any time, liveliest at night. Watch for menu touts." },
+    facts:[
+      { witty:"The square's long, curved shape is no accident — it sits directly on the Stadium of Domitian, a 1st-century athletics track. You're standing on the old racecourse.",
+        kids:"This square used to be a giant racetrack! Runners raced here almost 2,000 years ago — that's why it's this long stretchy shape.",
+        deep:"Even the name comes from the games: the Roman 'in agone' softened over the centuries into 'navone', and then Navona." },
+      { witty:"At its heart is Bernini's Fountain of the Four Rivers (1651): four river-gods for four continents — the Nile, Ganges, Danube and Río de la Plata — beneath an Egyptian obelisk.",
+        kids:"The big fountain has four giant river gods, one for each of four faraway lands, with a tall pointy stone on top!", deep:"" },
+      { witty:"The Nile god's head is veiled — carved that way because the river's source was then unknown. And legend says the Plata god recoils in horror at the church opposite, by Bernini's rival Borromini.",
+        kids:"One god covers his head because nobody knew where his river started! And another looks shocked at the church across the square.",
+        deep:"The 'shocked' story is a myth — the fountain was finished before the church facade — but it's too good a tale to let go." }
+    ],
+    look:["The veiled head of the Nile on the Four Rivers fountain","The dove perched on top of the obelisk","Sant'Agnese in Agone — the church the 'shocked' river god faces"],
+    scavenger:["Find the river god covering his face","Spot the dove on top of the obelisk","Find all three fountains in the square"],
+    trivia:[{q:"What was Piazza Navona originally?",a:"A Roman athletics stadium — the Stadium of Domitian."},
+      {q:"Why is the Nile god's head covered?",a:"Its source was unknown when Bernini carved it."}],
+    nearby:{gelato:"Gelateria del Teatro (3 min) — one of Rome's best",water:"Nasone just off the square",toilet:"Cafés nearby (buy something)"},
+    ritual:null,
+    next:{label:"St Peter's Square (Vatican)",mode:"Transit ~25 min",dir:"https://www.google.com/maps/dir/Piazza+Navona,+Rome/St.+Peter's+Square"}
+  },
+  {
+    id:"vatican", n:5, name:"St Peter's Square", it:"Piazza San Pietro",
     photo:"images/vatican.jpg", credit:"Diliff · CC BY-SA 3.0",
     hook:"Bernini's stone arms, built to embrace the world.",
     area:"vatican", timeHere:"30–45 min", cost:"Free (square)", audio:true,
@@ -365,7 +417,7 @@ const SITES = [
     next:{label:"Sistine Chapel",mode:"Walk ~10 min to Museums entrance",dir:"https://www.google.com/maps/dir/St.+Peter's+Square/Vatican+Museums"}
   },
   {
-    id:"sistine", n:4, name:"Sistine Chapel", it:"Cappella Sistina",
+    id:"sistine", n:6, name:"Sistine Chapel", it:"Cappella Sistina",
     photo:"images/sistine.jpg", credit:"Snowdog · CC BY-SA 3.0",
     hook:"The ceiling a sculptor painted while insisting he wasn't a painter.",
     area:"vatican", timeHere:"Allow 2–3 hr for whole Museums", cost:"Vatican Museums ticket", audio:true,
@@ -391,7 +443,7 @@ const SITES = [
     next:{label:"Colosseum",mode:"Transit ~30 min",dir:"https://www.google.com/maps/dir/Vatican+Museums/Colosseum"}
   },
   {
-    id:"colosseum", n:5, name:"Colosseum", it:"Colosseo",
+    id:"colosseum", n:7, name:"Colosseum", it:"Colosseo",
     photo:"images/colosseum.jpg", credit:"FeaturedPics · CC BY-SA 4.0",
     hook:"Rome's 50,000-seat spectacle machine.",
     area:"historic", timeHere:"1–2 hr (with Forum)", cost:"Timed ticket", audio:true,
@@ -663,7 +715,7 @@ function renderTour(){
     <div class="content"><span class="stop">🅿️ ${esc(ITINERARY_START.label)}</span>
     <div class="hint">${esc(ITINERARY_START.note)}</div></div></div>`;
   const stops = SITES.map((s,idx)=>{
-    const prevNext = idx===0 ? {mode:"Walk ~12 min",} : SITES[idx-1].next;
+    const prevNext = idx===0 ? {mode:"Walk ~2 min from the car park",} : SITES[idx-1].next;
     const rail = idx<SITES.length-1 || true;
     return `<div class="leg-item"><div class="dot"><i></i>${idx<SITES.length-1?'<div class="rail"></div>':''}</div>
       <div class="content">
